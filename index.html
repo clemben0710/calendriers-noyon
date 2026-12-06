@@ -263,6 +263,14 @@ function lotSheet(id,k){sel={id,k};pend=null;const s=S[id],h=s.h[k],sh=$("sheet"
   el("div",{cls:"row",style:"margin-top:10px"},el("button",{type:"button",textContent:"＋ Ajouter un logement",on:{click:()=>lotAdd(id,k,1)}}),el("button",{type:"button",textContent:"－ Retirer le dernier",on:{click:()=>lotAdd(id,k,-1)}})),
   el("div",{cls:"row",style:"margin-top:8px"},go,el("button",{type:"button",textContent:"📍 Déplacer le point",on:{click:()=>{closeSheet();PLQ=[[id,k]];askPlace()}}})),off].filter(x=>x!=null));
  openSheet();if(tab==="map")drawMap()}
+function renBox(w){const inp=el("input",{placeholder:"Nouveau nom (ex. Quentin)",autocomplete:"off",value:w==="Sans nom"?"":w});
+ const b=el("button",{type:"button",cls:"p",style:"width:auto",textContent:"Renommer"});
+ b.onclick=async()=>{const n=inp.value.trim().replace(/\s+/g," ");if(!n){note("Indique un nom");return}if(n.toLowerCase()===w.toLowerCase()){note("Nom inchangé");return}
+  const keys=Object.keys(VI).filter(key=>{const v=VI[key];return v&&v.sid!==CSID&&yOf(v)===YR&&teamKey(v.w).toLowerCase()===w.toLowerCase()});
+  if(!keys.length){note("Aucune fiche à renommer");return}b.disabled=true;let e=0;
+  for(const key of keys){const v=Object.assign({},VI[key],{w:n});VI[key]=v;if(vcol){try{await vcol.doc(key).set(v)}catch(x){e++}}}
+  OPN.delete("w:"+w);OPN.add("w:"+n);upVY();render();note(e?"Renommage incomplet ("+e+" erreurs)":keys.length+" fiche"+(keys.length>1?"s":"")+" passée"+(keys.length>1?"s":"")+" au nom de "+n+" ✔")};
+ const rn=el("div",{cls:"dotr"},el("label",{textContent:"✏️ Renommer :"}),inp,b);return window.__codeFor&&w!=="Sans nom"?el("div",{},rn,el("button",{type:"button",style:"margin-top:8px",textContent:"🔑 Créer un code pour "+w,on:{click:()=>window.__codeFor(w)}})):rn}
 function saveRue(id){if(!col){note("Registre partagé indisponible : rien n'est enregistré.");return Promise.resolve()}return col.doc(id).set(S[id]).catch(e=>note("Enregistrement impossible : "+(e&&e.message||e)))}
 async function delFiche(id,k){const ks=Object.keys(VI).filter(key=>{const v=VI[key];return v&&v.sid===id&&v.k===k&&yOf(v)===YR});ks.forEach(key=>delete VI[key]);upVY();render();let e=0;if(vcol)for(const key of ks){try{await vcol.doc(key).delete()}catch(x){e++}}note(e?"Effacement incomplet":"Fiche "+k+" "+S[id].r+" effacée")}
 async function delMaison(id,k){await delFiche(id,k);if(!S[id]||!S[id].h[k])return;delete S[id].h[k];dirty=true;render();if(col){try{if(Object.keys(S[id].h).length)await col.doc(id).set(S[id]);else{await col.doc(id).delete();delete S[id]}}catch(x){}}note("Maison "+k+" supprimée");dirty=true;render()}
@@ -490,7 +498,7 @@ const PP={};const zp=()=>({nb:0,a:0,n:0,it:[]});R.forEach(x=>{if(!x.h.f&&!+x.h.a
 cs.forEach(v=>{const w="Vente CS",o=PP[w]||(PP[w]={nb:0,a:0,n:0,t:{}}),k=v.p||"Non précisé",u=o.t[k]||(o.t[k]=zp());o.nb+=+v.nb||0;o.a+=+v.a||0;u.nb+=+v.nb||0;u.a+=+v.a||0});
 const pers=Object.entries(PP).sort((a,b)=>(a[0]==="Sans nom")-(b[0]==="Sans nom")||a[0].localeCompare(b[0],"fr"));
 if(pers.length){const box=el("div",{cls:"acc"});pers.forEach(([w,o])=>{const tt=Object.entries(o.t).sort((a,b)=>b[1].a-a[1].a);
- box.append(...accRow("w:"+w,w,tt.map(([k,u])=>k+" "+eur(u.a)).join(" · "),o.nb,0,()=>[tiles(o.nb,o.a,0),tbl("Paiement",tt.map(([k,u])=>[k,u,"wp:"+w+"|"+k]))]))});
+ box.append(...accRow("w:"+w,w,tt.map(([k,u])=>k+" "+eur(u.a)).join(" · "),o.nb,0,()=>[tiles(o.nb,o.a,0),tbl("Paiement",tt.map(([k,u])=>[k,u,"wp:"+w+"|"+k])),w==="Vente CS"||(window.ADM&&!window.ADM())?null:renBox(w)]))});
  L.append(el("div",{cls:"box"},el("b",{textContent:"Par personne — touche un nom pour le détail des paiements"}),el("p",{cls:"mu",textContent:"Selon le champ « Pompier / équipe » des fiches."}),box))}}
 /* ---------- rendu ---------- */
 function render(){upFL();if(dirty)rebuild();P.forEach(p=>p.s=S[p.id]&&S[p.id].h[p.k]&&S[p.id].h[p.k].lot?lotStt(p.id,p.k):stt(H(p.id,p.k)));stats();
@@ -631,5 +639,12 @@ function renderAdm(){const L=$("adm");if(!L)return;subCodes();if(!ADM()){L.repla
   el("div",{cls:"box"},el("b",{textContent:"Tournées sans personne ("+free.length+")"}),el("p",{cls:"mu",textContent:free.length?free.map(tName).join(" · "):"Toutes les tournées sont attribuées ✔"})))}
 if(window.__ME)window.__onME();
 window.__near=(lo,la)=>{if(dirty)rebuild();let b=null,bd=1e9;for(const p of P){const d=Math.hypot(p.x-lo*KX,p.y+la*KY);if(d<bd){bd=d;b=p}}if(b)fiche(b.id,b.k);return b&&[b.id,b.k]};
+window.__codeFor=async n=>{if(!ADM()||!window.__FS){note("Réservé aux administrateurs");return}
+ try{const sn=await __FS.collection("codes").get();sn.docs.forEach(d=>CODES[d.id]=d.data())}catch(e){}
+ const ex=Object.entries(CODES).find(([c,o])=>(o.nom||"").trim().toLowerCase()===n.trim().toLowerCase());
+ if(ex){AEDIT=ex[0];show("adm");note(n+" a déjà un code : "+ex[0]);return}
+ const ts=[...new Set(Object.values(VI).filter(v=>v&&v.sid!==CSID&&teamKey(v.w).toLowerCase()===n.toLowerCase()).map(v=>TK(v.sid,v.k)))].filter(t=>t&&!t.endsWith("?"));
+ const code=genCode();try{await __FS.collection("codes").doc(code).set({nom:n,role:"membre",tournees:ts,cree:Date.now(),par:(__ME&&__ME.nom)||""});CODES[code]={nom:n,role:"membre",tournees:ts};AEDIT=code;show("adm");note("Code "+code+" créé pour "+n+" ✔ ("+(ts.length?ts.length+" tournée"+(ts.length>1?"s":""):"aucune tournée")+")")}
+ catch(e){note("Création impossible : "+(e.code||e.message))}};
 }
 </script></body></html>
