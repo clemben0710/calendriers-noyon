@@ -622,7 +622,7 @@ const roNote=()=>note("🔒 Pas dans ta tournée : lecture seule");
  delFiche=async function(id,k){if(!CAN(id,k)){roNote();return}return df(id,k)};
  delMaison=async function(id,k){if(!CAN(id,k)){roNote();return}return dm(id,k)};}
 // fiche en lecture seule
-{const fi=fiche;fiche=function(id,k){fi(id,k);if(!ADM())$("sheet").querySelectorAll("select").forEach(x=>{if(x.options[0]&&/choisir la tournée/.test(x.options[0].textContent))x.disabled=true});if(CAN(id,k))return;const sh=$("sheet");sh.querySelectorAll("input,select,textarea,button").forEach(e=>{if(!/^[×✕✖]$/.test(e.textContent.trim()))e.disabled=true});
+{const fi=fiche;fiche=function(id,k){fi(id,k);try{const wi=$("sheet").querySelector("input[placeholder='Équipe']"),hv=H(id,k);if(wi&&window.__ME&&__ME.nom&&!(hv&&hv.w))wi.value=__ME.nom}catch(e){}if(!ADM())$("sheet").querySelectorAll("select").forEach(x=>{if(x.options[0]&&/choisir la tournée/.test(x.options[0].textContent))x.disabled=true});if(CAN(id,k))return;const sh=$("sheet");sh.querySelectorAll("input,select,textarea,button").forEach(e=>{if(!/^[×✕✖]$/.test(e.textContent.trim()))e.disabled=true});
  sh.prepend(el("div",{cls:"ro"},el("b",{textContent:"🔒 Lecture seule"}),el("span",{textContent:" — cette maison est dans la tournée « "+tName(TK(id,k))+" », qui ne t'est pas attribuée."})));
  sh.append(el("button",{type:"button",textContent:"Fermer",style:"margin-top:10px",on:{click:closeSheet}}))}}
 // bandeau « moi »
