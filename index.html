@@ -3070,13 +3070,13 @@ function navUI(){const b=$("mg");if(!b)return;b.classList.toggle("on",GF);b.clas
 /* --- cap : GPS quand on avance, boussole quand on est à l'arrêt --- */
 let CPH=null,GPH=null,GPT=0,OREQ=false,HSM=null;
 const angN=a=>((a%360)+360)%360;
-function onHdg(){const now=Date.now();let h=(GPH!=null&&now-GPT<4000)?GPH:CPH;if(h==null)return;
+let CPT=0;function onHdg(){const now=Date.now();let h=(CPH!=null&&now-CPT<3000)?CPH:(GPH!=null&&now-GPT<4000)?GPH:null;if(h==null)return;
  if(HSM==null)HSM=h;else{let d=angN(h-HSM+180)-180;HSM=angN(HSM+d*.35)}
  HDG=HSM;if(GEO)GEO.hd=HDG;
  if(GF&&HM){let d=angN(HDG-MB+180)-180;if(Math.abs(d)>1.5)setRot(MB+d)}}
 function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
- const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;CPH=angN(h+so);onHdg()}
-function startOri(){if(OREQ)return;OREQ=true;const go=()=>{addEventListener("deviceorientationabsolute",onOri);addEventListener("deviceorientation",onOri)};
+ const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;CPH=angN(h+so);CPT=Date.now();onHdg()}
+function startOri(){if(OREQ&&CPH!=null)return;OREQ=true;setTimeout(()=>{if(HM&&CPH==null)note("La boussole ne répond pas : la carte s'orientera quand tu avances. Sur iPhone, ferme et rouvre l'appli puis réponds « Autoriser » à Mouvement et orientation.")},4000);const go=()=>{if(window.__ORG)return;window.__ORG=1;addEventListener("deviceorientationabsolute",onOri);addEventListener("deviceorientation",onOri)};
  try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){DeviceOrientationEvent.requestPermission().then(r=>{go();if(r!=="granted")note("Boussole refusée : la carte s'orientera seulement quand tu avances.")}).catch(()=>{go()})}else go()}catch(x){go()}}
 function startGeo(){if(GW!=null)return;if(!navigator.geolocation){note("Localisation indisponible sur cet appareil.");return}
  GW=navigator.geolocation.watchPosition(p=>{const c=p.coords;GEO={lat:c.latitude,lon:c.longitude,acc:c.accuracy,hd:HDG};
