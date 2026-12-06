@@ -2751,11 +2751,11 @@ const freeLine=(x,y,an,tw)=>{const c=Math.cos(an),sn=Math.sin(an),pts=[];for(let
 if(ETQ&&RD&&z>.22){g.font="600 10px system-ui,sans-serif";g.fillStyle=MV==="sat"?"#f3f4f6":M.mu;sp("1px");const vx0=V.cx-w/2/z,vx1=V.cx+w/2/z,vy0=V.cy-h/2/z,vy1=V.cy+h/2/z;
  const seen=new Set();for(const r of RD.W){if(!r.n||r.x1<vx0||r.x0>vx1||r.y1<vy0||r.y0>vy1)continue;const l=r.pts,t=r.n.toUpperCase(),tw=g.measureText(t).width,cands=[];
   for(let i=0;i<l.length-1;i++){const a=l[i],b=l[i+1],sl=Math.hypot(b.x-a.x,b.y-a.y)*z,an0=Math.atan2(b.y-a.y,b.x-a.x);const n=Math.max(1,Math.floor(sl/(tw+20)));for(let j=0;j<n;j++){const f=(j+.5)/n,mx=X(a.x+(b.x-a.x)*f),my=Y(a.y+(b.y-a.y)*f);if(!on(mx,my,-25))continue;cands.push([Math.hypot(mx-w/2,my-h/2)-Math.min(sl,tw*1.5)*2,mx,my,an0])}}
-  cands.sort((p,q)=>p[0]-q[0]);let k2=0;for(const [,x,y,a0] of cands){if(++k2>12)break;let an=a0;if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;const c=Math.abs(Math.cos(an)),sn=Math.abs(Math.sin(an)),bw=c*tw+sn*13,bh=sn*tw+c*13;
+  cands.sort((p,q)=>p[0]-q[0]);let k2=0;for(const [,x,y,a0] of cands){if(++k2>12)break;let an=a0;an=upA(an);const c=Math.abs(Math.cos(an)),sn=Math.abs(Math.sin(an)),bw=c*tw+sn*13,bh=sn*tw+c*13;
    if(x-bw/2<2||x+bw/2>w-2||y-bh/2<2||y+bh/2>h-2||!freeLine(x,y,an,tw))continue;g.save();g.translate(x,y);g.rotate(an);halo(t,-tw/2,3.5,M.rc);g.restore();break}}}
 if(HL.length&&z>.05&&z<.9){g.font="800 13px system-ui,sans-serif";for(const t of HL){const x=X(t.cx),y=Y(t.cy);if(!on(x,y,-20))continue;const s2=t.n.toUpperCase(),tw=g.measureText(s2).width;g.fillStyle="#7a5d00";halo(s2,x-tw/2,y+4,"#fff3a0");boxes.push([x,y,tw+8,18])}}
-if(!RD&&z>.22){g.font="600 10px system-ui,sans-serif";g.fillStyle=M.mu;sp("1px");for(const id of vis){const s=G[id],t=S[id].r.toUpperCase(),tw=g.measureText(t).width;let x=X(s.cx),y=Y(s.cy),an=s.ang;
- if(z>.5&&s.L.length){let bd=1e9;s.L.forEach(l=>l.forEach((p,i)=>{const px=X(p.x),py=Y(p.y);if(!on(px,py,-25))return;const d=Math.hypot(px-w/2,py-h/2);if(d<bd){bd=d;x=px;y=py;const a2=l[Math.max(0,i-1)],b2=l[Math.min(l.length-1,i+1)];if(a2!==b2){an=Math.atan2(b2.y-a2.y,b2.x-a2.x);if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI}}}));if(bd===1e9)continue}
+if(!RD&&z>.22){g.font="600 10px system-ui,sans-serif";g.fillStyle=M.mu;sp("1px");for(const id of vis){const s=G[id],t=S[id].r.toUpperCase(),tw=g.measureText(t).width;let x=X(s.cx),y=Y(s.cy),an=upA(s.ang);
+ if(z>.5&&s.L.length){let bd=1e9;s.L.forEach(l=>l.forEach((p,i)=>{const px=X(p.x),py=Y(p.y);if(!on(px,py,-25))return;const d=Math.hypot(px-w/2,py-h/2);if(d<bd){bd=d;x=px;y=py;const a2=l[Math.max(0,i-1)],b2=l[Math.min(l.length-1,i+1)];if(a2!==b2){an=Math.atan2(b2.y-a2.y,b2.x-a2.x);an=upA(an)}}}));if(bd===1e9)continue}
  const c=Math.abs(Math.cos(an)),sn=Math.abs(Math.sin(an)),bw=c*tw+sn*13,bh=sn*tw+c*13;if(x-bw/2<2||x+bw/2>w-2||y-bh/2<2||y+bh/2>h-2||!freeLine(x,y,an,tw))continue;g.save();g.translate(x,y);g.rotate(an);halo(t,-tw/2,3.5,M.rc);g.restore()}}
 // numéros (prioritaires)
 {g.font="600 11px system-ui,sans-serif";g.fillStyle=M.tx;sp("0px");const L2=z>1.1?[...D.filter(p=>p.u),...D.filter(p=>!p.u)]:z>.3?D.filter(p=>p.u):[];
@@ -2776,18 +2776,22 @@ const lon=(V.cx/KX).toFixed(5),lat=(-V.cy/KY).toFixed(5),zl=Math.max(9,Math.min(
 $("lg").href="https://www.google.com/maps/@"+lat+","+lon+","+zl+"z";$("lo").href="https://www.openstreetmap.org/#map="+zl+"/"+lat+"/"+lon;cv._X=X;cv._Y=Y}
 let FZ=0;const zMin=()=>Math.max(.0015,FZ*.6||0),Z_MAX=12;
 const zoomAt=(f,ox,oy)=>{const cv=$("cv"),w=cv.clientWidth,h=cv.clientHeight;ox??=w/2;oy??=h/2;const mx=(ox-w/2)/V.z+V.cx,my=(oy-h/2)/V.z+V.cy;V.z=Math.max(zMin(),Math.min(Z_MAX,V.z*f));V.cx=mx-(ox-w/2)/V.z;V.cy=my-(oy-h/2)/V.z;reqDraw()};
-let GEO=null,GW=null,GF=false;
-$("mg").onclick=()=>{if(!navigator.geolocation){note("Localisation indisponible sur cet appareil");return}GF=true;if(GEO){V={cx:GEO.lon*KX,cy:-GEO.lat*KY,z:Math.max(V?V.z:0,2)};if(tab!=="map")show("map");else drawMap()}
- if(GW==null){note("Recherche de ta position…");GW=navigator.geolocation.watchPosition(p=>{const f=!GEO;GEO={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy||30,hd:p.coords.heading};if(f&&GF){V={cx:GEO.lon*KX,cy:-GEO.lat*KY,z:Math.max(V?V.z:0,2)};if(tab!=="map")show("map")}if(tab==="map")drawMap()},e=>{note(e.code===1?"Localisation refusée : autorise-la dans les réglages du téléphone":"Position introuvable pour l'instant");if(e.code===1){navigator.geolocation.clearWatch(GW);GW=null}},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}};
+let GEO=null,GW=null,GF=false,HM=false,MB=0,HDG=null;
+$("mg").onclick=()=>navTap();
 $("mz").onclick=()=>V&&zoomAt(1.6);$("mo").onclick=()=>V&&zoomAt(1/1.6);$("mf").onclick=()=>{V=null;drawMap()};$("mn").onclick=()=>{const cv=$("cv"),keep=P;P=[];fit(cv.clientWidth,cv.clientHeight);P=keep;drawMap()};
 {const cv=$("cv"),ptr=new Map();let mv=0,pin=null;
-const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
-const two=()=>{const a=[...ptr.values()];return {d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),x:(a[0][0]+a[1][0])/2,y:(a[0][1]+a[1][1])/2}};
-cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr.set(e.pointerId,pos(e));if(ptr.size===1)mv=0;if(ptr.size===2){pin=two();mv=99}};
-cv.onpointermove=e=>{if(!ptr.has(e.pointerId)||!V)return;const o=ptr.get(e.pointerId),n=pos(e);ptr.set(e.pointerId,n);
- if(ptr.size===1){if(pin)return;V.cx-=(n[0]-o[0])/V.z;V.cy-=(n[1]-o[1])/V.z;mv+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);reqDraw()}
- else if(ptr.size===2&&pin){const t=two();if(pin.d>0&&t.d>0){const w=cv.clientWidth,h=cv.clientHeight,mx=(pin.x-w/2)/V.z+V.cx,my=(pin.y-h/2)/V.z+V.cy;
-  V.z=Math.max(zMin(),Math.min(Z_MAX,V.z*t.d/pin.d));V.cx=mx-(t.x-w/2)/V.z;V.cy=my-(t.y-h/2)/V.z;reqDraw()}pin=t}};
+const pos=e=>locXY(e.clientX,e.clientY);
+const two=()=>{const a=[...ptr.values()];return {d:Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),x:(a[0][0]+a[1][0])/2,y:(a[0][1]+a[1][1])/2,a:Math.atan2(a[1][1]-a[0][1],a[1][0]-a[0][0])}};let RA=0,RON=false;
+cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr.set(e.pointerId,[e.clientX,e.clientY]);if(ptr.size===1)mv=0;if(ptr.size===2){pin=two();mv=99;RA=0;RON=false}};
+cv.onpointermove=e=>{if(!ptr.has(e.pointerId)||!V)return;const o=ptr.get(e.pointerId),n=[e.clientX,e.clientY];ptr.set(e.pointerId,n);
+ if(ptr.size===1){if(pin)return;const lo=locXY(o[0],o[1]),ln=locXY(n[0],n[1]);V.cx-=(ln[0]-lo[0])/V.z;V.cy-=(ln[1]-lo[1])/V.z;mv+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]);if(mv>14&&(GF||HM)){GF=false;HM=false;navUI()}reqDraw()}
+ else if(ptr.size===2&&pin&&pin!=="end"){const t=two();if(pin.d>0&&t.d>0){const w=cv.clientWidth,h=cv.clientHeight,lp=locXY(pin.x,pin.y),mx=(lp[0]-w/2)/V.z+V.cx,my=(lp[1]-h/2)/V.z+V.cy;
+  V.z=Math.max(zMin(),Math.min(Z_MAX,V.z*t.d/pin.d));
+  let da=t.a-pin.a;if(da>Math.PI)da-=2*Math.PI;if(da<-Math.PI)da+=2*Math.PI;RA+=da;
+  if(!RON&&Math.abs(RA)>.26){RON=true;if(HM){HM=false;navUI()}da=RA}
+  if(RON)setRot(MB-da*180/Math.PI,true);
+  if(GF&&GEO){V.cx=GEO.lon*KX;V.cy=-GEO.lat*KY}else{const lt=locXY(t.x,t.y);V.cx=mx-(lt[0]-w/2)/V.z;V.cy=my-(lt[1]-h/2)/V.z}
+  reqDraw()}pin=t}};
 cv.onpointerup=cv.onpointercancel=e=>{if(!ptr.has(e.pointerId))return;const q=pos(e),tap=mv<8&&ptr.size===1&&!pin&&e.type==="pointerup";ptr.delete(e.pointerId);
  if(ptr.size===1&&pin){mv=99;pin="end"}if(ptr.size===0)pin=null;
  if(!tap||!cv._X)return;
@@ -3051,5 +3055,52 @@ function drawTiles(w,h,z,g){const mv=MV;if(!TURL[mv])return;const dp=Math.min(de
    MV!=="plan"?el("p",{cls:"mvs",textContent:"© IGN – Géoplateforme · nécessite une connexion internet"}):"")}
  const save=()=>{try{localStorage.setItem("cal-mv",JSON.stringify({MV,ETQ,RTE}))}catch(e){}};
  btn.onclick=()=>{pan.hidden=!pan.hidden;if(!pan.hidden)paint()};}
+
+/* ===== Navigation : suivi du point bleu, carte orientée, rotation à deux doigts ===== */
+function locXY(sx,sy){const cv=$("cv"),wr=cv.parentNode.getBoundingClientRect(),dx=sx-(wr.left+wr.width/2),dy=sy-(wr.top+wr.height/2),r=MB*Math.PI/180,c=Math.cos(r),s=Math.sin(r);return [dx*c-dy*s+cv.clientWidth/2,dx*s+dy*c+cv.clientHeight/2]}
+let ROT=false,RDT=0;
+function navLayout(){const cv=$("cv"),wp=cv.parentNode,need=MB!==0||HM;if(need!==ROT){ROT=need;wp.classList.toggle("rot",need)}
+ if(ROT){const w=wp.clientWidth,h=wp.clientHeight,D=Math.ceil(Math.hypot(w,h))+2;if(cv.style.width!==D+"px"){cv.style.width=cv.style.height=D+"px";cv.style.left=((w-D)/2)+"px";cv.style.top=((h-D)/2)+"px"}cv.style.transform="rotate("+(-MB)+"deg)"}
+ else{cv.style.width=cv.style.height=cv.style.left=cv.style.top=cv.style.transform=""}
+ const nb=$("mnb");if(nb){nb.hidden=!(MB!==0||HM);nb.firstChild.style.transform="rotate("+(-MB)+"deg)";nb.firstChild.firstChild.style.transform="rotate("+MB+"deg)"}}
+function setRot(b,live){b=((b%360)+540)%360-180;if(Math.abs(b)<.5&&!HM)b=0;MB=b;window.__MB=b;navLayout();
+ /* les étiquettes sont redessinées droites un peu après (la rotation CSS est instantanée) */
+ if(!RDT)RDT=setTimeout(()=>{RDT=0;if(tab==="map")drawMap()},live?60:300)}
+function navUI(){const b=$("mg");if(!b)return;b.classList.toggle("on",GF);b.classList.toggle("hd",GF&&HM);b.textContent=GF&&HM?"🧭":"🎯";b.title=!GF?"Suivre ma position":HM?"Carte orientée (toucher : nord en haut)":"Nord en haut (toucher : orienter)";navLayout()}
+/* --- cap : GPS quand on avance, boussole quand on est à l'arrêt --- */
+let CPH=null,GPH=null,GPT=0,OREQ=false,HSM=null;
+const angN=a=>((a%360)+360)%360;
+function onHdg(){const now=Date.now();let h=(GPH!=null&&now-GPT<4000)?GPH:CPH;if(h==null)return;
+ if(HSM==null)HSM=h;else{let d=angN(h-HSM+180)-180;HSM=angN(HSM+d*.35)}
+ HDG=HSM;if(GEO)GEO.hd=HDG;
+ if(GF&&HM){let d=angN(HDG-MB+180)-180;if(Math.abs(d)>1.5)setRot(MB+d)}}
+function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h==null)return;
+ const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;CPH=angN(h+so);onHdg()}
+function startOri(){if(OREQ)return;OREQ=true;const go=()=>{addEventListener("deviceorientationabsolute",onOri);addEventListener("deviceorientation",onOri)};
+ try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"){DeviceOrientationEvent.requestPermission().then(r=>{go();if(r!=="granted")note("Boussole refusée : la carte s'orientera seulement quand tu avances.")}).catch(()=>{go()})}else go()}catch(x){go()}}
+function startGeo(){if(GW!=null)return;if(!navigator.geolocation){note("Localisation indisponible sur cet appareil.");return}
+ GW=navigator.geolocation.watchPosition(p=>{const c=p.coords;GEO={lat:c.latitude,lon:c.longitude,acc:c.accuracy,hd:HDG};
+  if(c.heading!=null&&!isNaN(c.heading)&&(c.speed==null||c.speed>=.8)){GPH=c.heading;GPT=Date.now();onHdg()}
+  if(GF){if(!V||V.z<1.2)V={cx:0,cy:0,z:Math.max(V?V.z:0,2)};V.cx=GEO.lon*KX;V.cy=-GEO.lat*KY}
+  if(tab==="map")reqDraw()},
+  er=>{if(er.code===1){GW!=null&&navigator.geolocation.clearWatch(GW);GW=null;GF=false;HM=false;navUI();note("Localisation refusée : autorise-la dans Réglages › Safari › Localisation.")}else if(!GEO)note("Recherche de ta position…")},
+  {enableHighAccuracy:true,maximumAge:2000,timeout:20000})}
+function navTap(){startOri();startGeo();
+ if(!GF){GF=true;HM=true}else if(HM){HM=false;setRot(0)}else{HM=true}
+ if(HM&&HDG!=null)setRot(HDG);
+ if(GEO){if(!V||V.z<1.2)V={cx:0,cy:0,z:Math.max(V?V.z:0,2)};V.cx=GEO.lon*KX;V.cy=-GEO.lat*KY;drawMap()}else note("Recherche de ta position…");
+ navUI()}
+/* étiquettes et numéros toujours lisibles même carte tournée */
+(()=>{const P2=CanvasRenderingContext2D.prototype;["fillText","strokeText"].forEach(f=>{const o=P2[f];P2[f]=function(t,x,y,mw){if(window.__MB&&this.canvas&&this.canvas.id==="cv"){const m=this.getTransform();if(Math.abs(m.b)<1e-6&&Math.abs(m.c)<1e-6){this.save();this.translate(x,y);this.rotate(window.__MB*Math.PI/180);mw==null?o.call(this,t,0,0):o.call(this,t,0,0,mw);this.restore();return}}return mw==null?o.call(this,t,x,y):o.call(this,t,x,y,mw)}})})();
+/* bouton boussole (nord) */
+(()=>{const wp=$("cv").parentNode,b=document.createElement("button");b.id="mnb";b.type="button";b.hidden=true;b.title="Remettre le nord en haut";b.innerHTML='<span><b>N</b><i></i></span>';b.onclick=()=>{HM=false;setRot(0);navUI()};wp.appendChild(b);
+ const st=document.createElement("style");st.textContent=`.mapw{height:64vh;min-height:320px;overflow:hidden;border-radius:10px;border:1px solid var(--bd);background:#2f5b4b}.mapw #cv{height:100%;border:0;border-radius:0}.mapw.rot #cv{position:absolute;max-width:none;transform-origin:50% 50%}
+#mnb{position:absolute;top:60px;right:8px;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;background:rgba(30,30,34,.85);border:1px solid rgba(255,255,255,.25);box-shadow:0 2px 8px rgba(0,0,0,.35);color:#fff;font-weight:800;font-size:15px;z-index:2}#mnb[hidden]{display:none}
+#mnb span{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;height:100%;position:relative}#mnb i{position:absolute;top:3px;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom:8px solid #ef4444;border-top:0}
+#mg.on{background:#2563eb;color:#fff;border-color:#2563eb}#mg.hd{background:#1d4ed8}`;document.head.appendChild(st)})();
+addEventListener("resize",()=>{if(ROT){$("cv").style.width="";navLayout()}});
+["mf","mn"].forEach(i=>$(i)&&$(i).addEventListener("click",()=>{if(GF){GF=false;HM=false;navUI()}}));
+window.__navS=()=>({GF,HM,MB,V,GEO,KX,KY,D,locXY});
+function upA(a){const R=(window.__MB||0)*Math.PI/180;let v=a-R;v=Math.atan2(Math.sin(v),Math.cos(v));if(v>Math.PI/2)v-=Math.PI;if(v<-Math.PI/2)v+=Math.PI;return v+R}
 }
 </script></body></html>
