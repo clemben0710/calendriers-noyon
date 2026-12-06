@@ -44,6 +44,10 @@ label.t{display:block;font-size:13px;font-weight:600;color:var(--mu);margin:10px
 <div class="row"><input id="fq" placeholder="Rechercher une rue…" type="search"></div>
 
 <style>
+.mapw{position:relative}#mvb{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px;font-size:22px;background:rgba(30,30,34,.85);border:1px solid rgba(255,255,255,.25);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#mvp{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(32,33,37,.96);color:#fff;border-radius:16px;padding:12px;box-shadow:0 6px 24px rgba(0,0,0,.5)}#mvp[hidden]{display:none}.mvh{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:10px}.mvh b{font-size:17px}.mvx{position:absolute;right:0;top:-4px;width:38px;min-height:38px;padding:0;border-radius:50%;background:#3a3b40;color:#fff;border:0}
+.mvc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.mvk{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#fff;padding:0;min-height:0}.mvk i{display:block;width:100%;aspect-ratio:1;border-radius:12px;border:3px solid transparent}.mvk.on i{border-color:#3b82f6}.mvk span{font-size:14px}
+.mvt{display:flex;align-items:center;justify-content:space-between;background:#2a2b30;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}.mvt input{width:24px;min-height:24px;accent-color:#34c759}.mvs{font-size:11px;color:#aaa;text-align:center;margin:8px 0 0}
 #cv{width:100%;height:64vh;min-height:320px;display:block;touch-action:none;background:#2f5b4b;border-radius:10px;border:1px solid var(--bd)}
 .mc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:6px}
 .lk{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);text-decoration:none;text-align:center}
@@ -52,7 +56,7 @@ label.t{display:block;font-size:13px;font-weight:600;color:var(--mu);margin:10px
 <section id="v-map">
 <div class="mc"><button id="mz">＋</button><button id="mo">－</button><button id="mf">⤢ Tout</button><button id="mn">Secteur</button><button id="mg" title="Ma position">🎯</button></div>
 <p id="plq" hidden style="margin:0 0 6px;padding:10px;border-radius:8px;background:var(--ac);color:#fff;font-weight:700"></p>
-<canvas id="cv"></canvas>
+<div class="mapw"><canvas id="cv"></canvas><button id="mvb" type="button" aria-label="Modes du plan">🗺️</button><div id="mvp" hidden></div></div>
 <p class="mu" id="mi"></p>
 <div class="lg"><span><i style="background:#5d77ab"></i>Non visité</span><span><i style="background:#34d399"></i>Fait</span><span><i style="background:#fbbf24"></i>Repasse</span><span><i style="background:#f472b6"></i>Refus</span><span><i style="background:#1f2430"></i>Non habité</span></div>
 <div class="row"><a id="lg" class="lk" target="_blank" rel="noopener">🌍 Ce secteur sur Google Maps</a><a id="lo" class="lk" target="_blank" rel="noopener">🗺️ Sur OpenStreetMap</a></div>
@@ -65,8 +69,8 @@ details.rue{background:var(--card);border-radius:10px;margin-bottom:6px}details.
 .ok .n,.ok .e{color:var(--ok)}.rp .n,.rp .e{color:var(--rp)}.rf .n,.rf .e{color:var(--rf)}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 6px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}th{color:var(--mu);font-size:12px;font-weight:600}td.r,th.r{text-align:right;white-space:nowrap}tbody tr{cursor:pointer}
 .scroll{overflow-x:auto}
-.lgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--bd);min-height:58px}.lg span{font-size:12px;color:var(--mu)}
-.lg.ok{border-color:var(--ok)}.lg.rp{border-color:var(--rp)}.lg.rf{border-color:var(--rf)}.lg.nh{border-color:#1f2430}button.back{width:auto;min-height:38px;padding:6px 12px;margin-bottom:8px;font-size:14px}
+.lgs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.lgt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:2px solid var(--bd);min-height:58px}.lgt span{font-size:12px;color:var(--mu)}
+.lgt.ok{border-color:var(--ok)}.lgt.rp{border-color:var(--rp)}.lgt.rf{border-color:var(--rf)}.lgt.nh{border-color:#1f2430}button.back{width:auto;min-height:38px;padding:6px 12px;margin-bottom:8px;font-size:14px}
 details.edad{margin-top:10px;border:1px solid var(--bd);border-radius:10px;padding:0 10px}details.edad summary{padding:12px 0;cursor:pointer;font-weight:600}details.edad[open]{padding-bottom:10px}
 select.need{border:2px solid var(--ac)!important;box-shadow:0 0 0 3px rgba(200,16,46,.25)}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--bd)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:7em;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mu);font-size:12px}.stack td:empty{display:none}}
@@ -258,7 +262,7 @@ async function lotAdd(id,k,d){const s=S[id],ks=lotK(id,k);if(d>0){const i=ks.len
 async function lotOff(id,k){const ks=lotK(id,k),used=ks.filter(q=>Object.values(VI).some(v=>v&&v.sid===id&&v.k===q));if(used.length>1){note("Plusieurs logements ont une fiche : efface-les d'abord.");return}
  if(used.length===1)await moveVis(id,used[0],k);ks.forEach(q=>delete S[id].h[q]);delete S[id].h[k].lot;dirty=true;upVY();render();await saveRue(id);note("Redevenu une maison simple");fiche(id,k)}
 function lotSheet(id,k){sel={id,k};pend=null;const s=S[id],h=s.h[k],sh=$("sheet"),ks=lotK(id,k);let nb=0,a=0,f=0;const it=ks.map(q=>{const v=H(id,q),st=stt(v);if(v.f){nb+=+v.nb||0;f++}a+=+v.a||0;
-  return el("button",{type:"button",cls:"lg "+st,on:{click:()=>fiche(id,q)}},el("b",{textContent:"Logement "+q.split("#")[1]}),el("span",{textContent:(v.nm?v.nm+" · ":"")+(st?lbl(v):"à faire")+(v.a?" · "+eur(v.a):"")}))});
+  return el("button",{type:"button",cls:"lgt "+st,on:{click:()=>fiche(id,q)}},el("b",{textContent:"Logement "+q.split("#")[1]}),el("span",{textContent:(v.nm?v.nm+" · ":"")+(st?lbl(v):"à faire")+(v.a?" · "+eur(v.a):"")}))});
  const off=el("button",{type:"button",cls:"del",textContent:"↩︎ Ne plus traiter comme immeuble"});twice(off,"Touche encore pour revenir à une maison simple",()=>lotOff(id,k));
  const go=h.x!=null?el("a",{cls:"lk",href:"https://www.google.com/maps/dir/?api=1&destination="+h.y+","+h.x,target:"_blank",rel:"noopener",textContent:"🧭 Y aller"}):null;
  sh.replaceChildren(...[el("div",{cls:"sh"},el("div",{},el("b",{textContent:"🏢 "+k+" "+s.r}),el("div",{cls:"mu",textContent:s.c+" · "+ks.length+" logements · "+f+" fait"+(f>1?"s":"")+" · "+nb+" cal. · "+eur(a)})),el("button",{textContent:"✕",ariaLabel:"Fermer",on:{click:closeSheet}})),
@@ -358,13 +362,14 @@ BP=new Path2D();RP=new Path2D();for(const p of P){BP.moveTo(p.x+38,p.y);BP.arc(p
 function fit(w,h,useP){if(P.length&&(useP||!CM.length)){const xs=P.map(p=>p.x).sort((a,b)=>a-b),ys=P.map(p=>p.y).sort((a,b)=>a-b),n=xs.length,q=n>30?Math.floor(n*.03):0,a=xs[q],c=xs[n-1-q],b=ys[q],d=ys[n-1-q];V={cx:(a+c)/2,cy:(b+d)/2,z:.9*Math.min(w/Math.max(c-a,200),h/Math.max(d-b,200))}}else if(CM.length){let a=1e12,b=1e12,c=-1e12,d=-1e12;CM.forEach(m=>m.r.forEach(r=>r.forEach(([lo,la])=>{a=Math.min(a,lo*KX);c=Math.max(c,lo*KX);b=Math.min(b,-la*KY);d=Math.max(d,-la*KY)})));V={cx:(a+c)/2,cy:(b+d)/2,z:.95*Math.min(w/(c-a),h/(d-b))};FZ=V.z}else V={cx:NX,cy:NY,z:Math.min(w,h)/24000}}
 const M={nh:"#1f2430",land:"#2f5b4b",line:"#4a7a68",bu:"#3b4862",bd:"#5d77ab",road:"#8a93a6",rc:"#2a3346",tx:"#f8fafc",mu:"#d5dbe5",halo:"#2a3550",ghalo:"#21443a",ok:"#34d399",rp:"#fbbf24",rf:"#f472b6"};
 let RAF=0;const reqDraw=()=>{if(!RAF)RAF=requestAnimationFrame(()=>{RAF=0;drawMap()})};
+var MV="plan",ETQ=true,RTE=false;try{const o=JSON.parse(localStorage.getItem("cal-mv")||"{}");if(o.MV)MV=o.MV;if(o.ETQ===false)ETQ=false;if(o.RTE)RTE=true}catch(e){}
 function drawMap(){upFL();if(dirty)rebuild();const cv=$("cv"),dp=Math.min(devicePixelRatio||1,2),w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}const g=cv.getContext("2d");g.setTransform(dp,0,0,dp,0,0);if(!V)fit(w,h);
 const z=V.z,X=x=>(x-V.cx)*z+w/2,Y=y=>(y-V.cy)*z+h/2,on=(x,y,m)=>x>-m&&y>-m&&x<w+m&&y<h+m,boxes=[];
 const free=(x,y,bw,bh)=>{for(const b of boxes)if(Math.abs(b[0]-x)<(b[2]+bw)/2&&Math.abs(b[1]-y)<(b[3]+bh)/2)return false;boxes.push([x,y,bw,bh]);return true};
 const halo=(t,x,y,c)=>{g.lineJoin="round";g.strokeStyle=c||M.halo;g.lineWidth=3;g.strokeText(t,x,y);g.fillText(t,x,y)};
 const sp=v=>{try{g.letterSpacing=v}catch(e){}};
 const C={"":M.bd,ok:M.ok,rp:M.rp,rf:M.rf,nh:M.nh},fc=FL.c;
-g.fillStyle=M.land;g.fillRect(0,0,w,h);
+g.fillStyle=MV==="ign"?"#f2efe9":M.land;g.fillRect(0,0,w,h);if(MV!=="plan")try{drawTiles(w,h,z,g)}catch(e){}
 // communes
 const TM=()=>g.setTransform(dp*z,0,0,dp*z,dp*(w/2-V.cx*z),dp*(h/2-V.cy*z)),TP=()=>g.setTransform(dp,0,0,dp,0,0),ring=(q,r)=>{r.forEach(([x,y],i)=>i?q.lineTo(x,y):q.moveTo(x,y));q.closePath()};
 if(!CMP&&CM.length){CMP=new Path2D();MK=new Path2D();MK.rect(-1e9,-1e9,2e9,2e9);CM.forEach(m=>{m.p=m.r.map(r=>r.map(([lo,la])=>[lo*KX,-la*KY]));m.q={x:m.cx*KX,y:-m.cy*KY};m.p.forEach(r=>{ring(CMP,r);ring(MK,r)})})}
@@ -373,14 +378,15 @@ if(CMP){TM();g.lineWidth=1/z;g.strokeStyle=M.line;g.stroke(CMP);const m=fc&&CM.f
 // maisons visibles
 const A=[];for(const p of P){const x=X(p.x),y=Y(p.y);if(!on(x,y,40)||!okS(p.id))continue;p.sx=x;p.sy=y;A.push(p)}
 // zones habitées
-g.fillStyle=M.bu;const br=Math.max(1.8,38*z);const nof=!FL.c&&!FL.q;if(br<4){const d=Math.max(2,br*1.5),seen=new Set();for(const p of A){const cx=Math.round(p.sx/d),cy=Math.round(p.sy/d),k=cx*8192+cy;if(seen.has(k))continue;seen.add(k);g.fillRect(cx*d-br,cy*d-br,br*2,br*2)}}else{g.beginPath();for(const p of A){g.moveTo(p.sx+br,p.sy);g.arc(p.sx,p.sy,br,0,7)}g.fill()}
+if(MV==="plan"){g.fillStyle=M.bu;const br=Math.max(1.8,38*z);const nof=!FL.c&&!FL.q;if(br<4){const d=Math.max(2,br*1.5),seen=new Set();for(const p of A){const cx=Math.round(p.sx/d),cy=Math.round(p.sy/d),k=cx*8192+cy;if(seen.has(k))continue;seen.add(k);g.fillRect(cx*d-br,cy*d-br,br*2,br*2)}}else{g.beginPath();for(const p of A){g.moveTo(p.sx+br,p.sy);g.arc(p.sx,p.sy,br,0,7)}g.fill()}}
 // routes
 const vis=[];for(const id in G){if(!okS(id))continue;const s=G[id];if(on(X(s.cx),Y(s.cy),3000*z+40))vis.push(id)}
-try{g.lineJoin=g.lineCap="round";
+try{g.lineJoin=g.lineCap="round";g.globalAlpha=MV==="plan"?1:(MV==="sat"&&RTE)?.5:0;
 if(RD){const RW=[18,14,12,10,7],MN=[2.4,1.9,1.5,1.1,.8],RC=["#dfe3ea","#c6ccd6","#aab2c0","#969fae","#848d9f"];TM();
  for(const pass of [0,1]){if(!pass&&z<.2)continue;for(let c=4;c>=0;c--){if(c===4&&z<.012)continue;const lw=Math.max(MN[c],RW[c]*z);g.lineWidth=(pass?lw:lw+2.5)/z;g.strokeStyle=pass?RC[c]:M.rc;g.stroke(RD.P[c])}}TP()}
 else if(z>.03){g.lineJoin=g.lineCap="round";const rw=Math.max(1.2,Math.min(9,z*6));
  for(const pass of [0,1]){if(!pass&&z<.25)continue;g.strokeStyle=pass?M.road:M.rc;const lw=pass?rw:rw+2.5;if(nof&&RP){TM();g.lineWidth=lw/z;g.stroke(RP);TP()}else{g.lineWidth=lw;g.beginPath();for(const id of vis)G[id].L.forEach(l=>l.forEach((p,i)=>i?g.lineTo(X(p.x),Y(p.y)):g.moveTo(X(p.x),Y(p.y))));g.stroke()}}}}catch(e){TP()}
+g.globalAlpha=1;
 // tournées surlignées
 if(HL.length&&z>.04){try{TM();g.lineJoin=g.lineCap="round";g.strokeStyle="rgba(255,232,0,.5)";g.lineWidth=Math.max(6,Math.min(30,20*z))/z;for(const t of HL)g.stroke(t.p)}catch(e){}TP()}
 // hors secteur assombri
@@ -397,7 +403,7 @@ if(pend){g.strokeStyle="#fff";g.setLineDash([4,3]);g.lineWidth=2;g.beginPath();g
 try{
 const freeLine=(x,y,an,tw)=>{const c=Math.cos(an),sn=Math.sin(an),pts=[];for(let t=-tw/2;t<=tw/2+1;t+=9){const px=x+c*t,py=y+sn*t;for(const b of boxes)if(Math.abs(b[0]-px)<(b[2]+10)/2&&Math.abs(b[1]-py)<(b[3]+12)/2)return false;pts.push([px,py,10,12])}pts.forEach(q=>boxes.push(q));return true};
 // noms de rues
-if(RD&&z>.22){g.font="600 10px system-ui,sans-serif";g.fillStyle=M.mu;sp("1px");const vx0=V.cx-w/2/z,vx1=V.cx+w/2/z,vy0=V.cy-h/2/z,vy1=V.cy+h/2/z;
+if(ETQ&&RD&&z>.22){g.font="600 10px system-ui,sans-serif";g.fillStyle=MV==="sat"?"#f3f4f6":M.mu;sp("1px");const vx0=V.cx-w/2/z,vx1=V.cx+w/2/z,vy0=V.cy-h/2/z,vy1=V.cy+h/2/z;
  const seen=new Set();for(const r of RD.W){if(!r.n||r.x1<vx0||r.x0>vx1||r.y1<vy0||r.y0>vy1)continue;const l=r.pts,t=r.n.toUpperCase(),tw=g.measureText(t).width,cands=[];
   for(let i=0;i<l.length-1;i++){const a=l[i],b=l[i+1],sl=Math.hypot(b.x-a.x,b.y-a.y)*z,an0=Math.atan2(b.y-a.y,b.x-a.x);const n=Math.max(1,Math.floor(sl/(tw+20)));for(let j=0;j<n;j++){const f=(j+.5)/n,mx=X(a.x+(b.x-a.x)*f),my=Y(a.y+(b.y-a.y)*f);if(!on(mx,my,-25))continue;cands.push([Math.hypot(mx-w/2,my-h/2)-Math.min(sl,tw*1.5)*2,mx,my,an0])}}
   cands.sort((p,q)=>p[0]-q[0]);let k2=0;for(const [,x,y,a0] of cands){if(++k2>12)break;let an=a0;if(an>Math.PI/2)an-=Math.PI;if(an<-Math.PI/2)an+=Math.PI;const c=Math.abs(Math.cos(an)),sn=Math.abs(Math.sin(an)),bw=c*tw+sn*13,bh=sn*tw+c*13;
@@ -412,11 +418,11 @@ if(!RD&&z>.22){g.font="600 10px system-ui,sans-serif";g.fillStyle=M.mu;sp("1px")
   for(const [x,y] of cand){if(free(x+tw/2,y-4,tw+2,12)){halo(p.k,x,y);done=true;break}}
   if(!done){const [x,y]=cand[0];boxes.push([x+tw/2,y-4,tw+2,12]);halo(p.k,x,y)}}}
 // lieux-dits
-if(z>.06){g.textAlign="center";for(const l of LD){const f=l[4]==="f";if(f&&z<.35)continue;const x=X(l[2]*KX),y=Y(-l[3]*KY);if(!on(x,y,0))continue;g.font=f?"600 11px system-ui,sans-serif":"700 13px system-ui,sans-serif";g.fillStyle=f?M.mu:M.tx;sp(f?"0.5px":"1px");const t=l[0].toUpperCase(),tw=g.measureText(t).width;if(x-tw/2>2&&x+tw/2<w-2&&free(x,y,tw+6,17))halo(t,x,y,M.halo)}g.textAlign="start"}
+if(ETQ&&z>.06){g.textAlign="center";for(const l of LD){const f=l[4]==="f";if(f&&z<.35)continue;const x=X(l[2]*KX),y=Y(-l[3]*KY);if(!on(x,y,0))continue;g.font=f?"600 11px system-ui,sans-serif":"700 13px system-ui,sans-serif";g.fillStyle=f?M.mu:M.tx;sp(f?"0.5px":"1px");const t=l[0].toUpperCase(),tw=g.measureText(t).width;if(x-tw/2>2&&x+tw/2<w-2&&free(x,y,tw+6,17))halo(t,x,y,M.halo)}g.textAlign="start"}
 // communes (noms)
-if(z>.005){const sm=z<.12;g.font=(sm?"700 12px":"800 16px")+" system-ui,sans-serif";g.fillStyle=M.tx;g.textAlign="center";sp(sm?"0.5px":"1.5px");
+if(ETQ&&z>.005){const sm=z<.12;g.font=(sm?"700 12px":"800 16px")+" system-ui,sans-serif";g.fillStyle=M.tx;g.textAlign="center";sp(sm?"0.5px":"1.5px");
  for(const m of CM){const x=X(m.q.x),y=Y(m.q.y);if(!on(x,y,0))continue;const t=m.n.toUpperCase(),tw=g.measureText(t).width;if(x-tw/2>2&&x+tw/2<w-2&&free(x,y,tw+6,sm?16:20))halo(t,x,y,M.ghalo)}g.textAlign="start"}
-if(RD&&z>.02&&z<.7){const SR={};g.font="700 10px system-ui,sans-serif";sp("0px");g.textAlign="center";for(const r of RD.W){if(!r.ref||r.c>2)continue;const m=r.pts[r.pts.length>>1],x=X(m.x),y=Y(m.y);if(!on(x,y,-12))continue;const t=r.ref.split(";")[0];if((SR[t]||[]).some(q=>Math.hypot(q[0]-x,q[1]-y)<220))continue;const tw=g.measureText(t).width+8;if(!free(x,y,tw+6,20))continue;(SR[t]=SR[t]||[]).push([x,y]);
+if(ETQ&&MV==="plan"&&RD&&z>.02&&z<.7){const SR={};g.font="700 10px system-ui,sans-serif";sp("0px");g.textAlign="center";for(const r of RD.W){if(!r.ref||r.c>2)continue;const m=r.pts[r.pts.length>>1],x=X(m.x),y=Y(m.y);if(!on(x,y,-12))continue;const t=r.ref.split(";")[0];if((SR[t]||[]).some(q=>Math.hypot(q[0]-x,q[1]-y)<220))continue;const tw=g.measureText(t).width+8;if(!free(x,y,tw+6,20))continue;(SR[t]=SR[t]||[]).push([x,y]);
  g.fillStyle=r.c===0?"#d9534f":"#f2c94c";g.beginPath();if(g.roundRect)g.roundRect(x-tw/2,y-8,tw,16,4);else g.rect(x-tw/2,y-8,tw,16);g.fill();g.fillStyle=r.c===0?"#fff":"#1f2937";g.fillText(t,x,y+3.5)}g.textAlign="start"}
 }catch(e){TP();g.textAlign="start"}
 sp("0px");
@@ -672,5 +678,33 @@ window.__codeFor=async n=>{if(!ADM()||!window.__FS){note("Réservé aux administ
  const ts=[...new Set(Object.values(VI).filter(v=>v&&v.sid!==CSID&&teamKey(v.w).toLowerCase()===n.toLowerCase()).map(v=>TK(v.sid,v.k)))].filter(t=>t&&!t.endsWith("?"));
  const code=genCode();try{await __FS.collection("codes").doc(code).set({nom:n,role:"membre",tournees:ts,cree:Date.now(),par:(__ME&&__ME.nom)||""});CODES[code]={nom:n,role:"membre",tournees:ts};AEDIT=code;show("adm");note("Code "+code+" créé pour "+n+" ✔ ("+(ts.length?ts.length+" tournée"+(ts.length>1?"s":""):"aucune tournée")+")")}
  catch(e){note("Création impossible : "+(e.code||e.message))}};
+// ===== Modes du plan : Plan / Satellite (IGN) / Plan IGN =====
+const TC=new Map();let TQ=0;
+const WM=(layer,fmt)=>(Z,x,y)=>"https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER="+layer+"&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX="+Z+"&TILEROW="+y+"&TILECOL="+x+"&FORMAT="+fmt;
+const TURL={sat:WM("ORTHOIMAGERY.ORTHOPHOTOS","image/jpeg"),ign:WM("GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2","image/png")};
+const TMAX={sat:19,ign:18};
+const l2tx=(lon,Z)=>(lon+180)/360*2**Z,l2ty=(lat,Z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**Z};
+const t2lon=(x,Z)=>x/2**Z*360-180,t2lat=(y,Z)=>{const n=Math.PI-2*Math.PI*y/2**Z;return 180/Math.PI*Math.atan(Math.sinh(n))};
+function getT(mv,Z,x,y,load){const k=mv+"/"+Z+"/"+x+"/"+y;let im=TC.get(k);if(im){TC.delete(k);TC.set(k,im);return im}if(!load)return null;
+ im=new Image();im.decoding="async";im.onload=()=>{im.ok=1;if(!TQ)TQ=requestAnimationFrame(()=>{TQ=0;if(tab==="map")drawMap()})};im.onerror=()=>{im.bad=1};im.src=TURL[mv](Z,x,y);TC.set(k,im);
+ while(TC.size>450){TC.delete(TC.keys().next().value)}return im}
+function drawTiles(w,h,z,g){const mv=MV;if(!TURL[mv])return;const dp=Math.min(devicePixelRatio||1,2),lat0=-V.cy/KY;
+ let Z=Math.round(Math.log2(156543.03*Math.cos(lat0*Math.PI/180)*z*dp));Z=Math.max(8,Math.min(TMAX[mv],Z));
+ const lonL=(V.cx-w/2/z)/KX,lonR=(V.cx+w/2/z)/KX,latT=-(V.cy-h/2/z)/KY,latB=-(V.cy+h/2/z)/KY;
+ let x0,x1,y0,y1;for(;;){x0=Math.floor(l2tx(lonL,Z));x1=Math.floor(l2tx(lonR,Z));y0=Math.floor(l2ty(latT,Z));y1=Math.floor(l2ty(latB,Z));if((x1-x0+1)*(y1-y0+1)<=120||Z<=8)break;Z--}
+ const SX=lon=>(lon*KX-V.cx)*z+w/2,SY=lat=>(-lat*KY-V.cy)*z+h/2;g.imageSmoothingEnabled=true;
+ for(let ty=y0;ty<=y1;ty++){const ya=SY(t2lat(ty,Z)),yb=SY(t2lat(ty+1,Z));for(let tx=x0;tx<=x1;tx++){const xa=SX(t2lon(tx,Z)),xb=SX(t2lon(tx+1,Z));
+  const im=getT(mv,Z,tx,ty,true);if(im&&im.ok){g.drawImage(im,xa,ya,xb-xa+.6,yb-ya+.6);continue}
+  for(let up=1;up<=4;up++){const pz=Z-up,f=2**up,px=Math.floor(tx/f),py=Math.floor(ty/f),pi=getT(mv,pz,px,py,false);if(pi&&pi.ok){const s=256/f;g.drawImage(pi,(tx-px*f)*s,(ty-py*f)*s,s,s,xa,ya,xb-xa+.6,yb-ya+.6);break}}}}}
+// panneau de choix
+{const btn=$("mvb"),pan=$("mvp");
+ const CARDS=[["plan","Plan","linear-gradient(135deg,#2f5b4b 0 45%,#dfe3ea 45% 52%,#2f5b4b 52% 70%,#5d77ab 70%)"],["sat","Satellite","linear-gradient(135deg,#3b4a2a,#6b7a45 40%,#8d8a70 55%,#2e3b25)"],["ign","Plan IGN","linear-gradient(135deg,#f4efe4 0 40%,#f7c96a 40% 47%,#f4efe4 47% 70%,#cfe3c4 70%)"]];
+ function paint(){pan.replaceChildren(el("div",{cls:"mvh"},el("b",{textContent:"Modes Plan"}),el("button",{type:"button",cls:"mvx",textContent:"✕",on:{click:()=>{pan.hidden=true}}})),
+   el("div",{cls:"mvc"},CARDS.map(([k,t,bg])=>el("button",{type:"button",cls:"mvk"+(MV===k?" on":""),on:{click:()=>{MV=k;save();paint();drawMap()}}},el("i",{style:"background:"+bg}),el("span",{textContent:t})))),
+   el("label",{cls:"mvt"},el("span",{textContent:"Étiquettes (rues, villes)"}),el("input",{type:"checkbox",checked:ETQ,on:{change:e=>{ETQ=e.target.checked;save();drawMap()}}})),
+   MV==="sat"?el("label",{cls:"mvt"},el("span",{textContent:"Tracé des routes"}),el("input",{type:"checkbox",checked:RTE,on:{change:e=>{RTE=e.target.checked;save();drawMap()}}})):"",
+   MV!=="plan"?el("p",{cls:"mvs",textContent:"© IGN – Géoplateforme · nécessite une connexion internet"}):"")}
+ const save=()=>{try{localStorage.setItem("cal-mv",JSON.stringify({MV,ETQ,RTE}))}catch(e){}};
+ btn.onclick=()=>{pan.hidden=!pan.hidden;if(!pan.hidden)paint()};}
 }
 </script></body></html>
