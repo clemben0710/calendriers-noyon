@@ -39,7 +39,7 @@ label.t{display:block;font-size:13px;font-weight:600;color:var(--mu);margin:10px
 <div class="st"><div><b id="s1">0 €</b>Total</div><div class="ok"><b id="s2">0</b>Faits</div><div class="rp"><b id="s3">0</b>Repasse</div><div class="rf"><b id="s5">0</b>Refus</div><div><b id="s4">0</b>Restants</div></div>
 <p id="scope" hidden></p>
 <style>#scope[hidden]{display:none!important}#scope{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:-4px 0 10px;padding:9px 10px;border-radius:10px;background:var(--card);border-left:4px solid var(--ac);font-size:14px}#scope b{color:var(--tx)}#scope .scx{width:auto;min-height:32px;margin-left:auto;padding:4px 12px;font-size:13px}</style>
-<div class="tabs" id="tabs"><button id="t-map" class="p">🗺️ Carte</button><button id="t-syn">📊 Synthèse</button><button id="t-cls">🏆 Classement</button><button id="t-adm" hidden>👥 Équipe</button></div>
+<div class="tabs" id="tabs"><button id="t-map" class="p">🗺️ Carte</button><button id="t-syn">📊 Synthèse</button><button id="t-cls">🏆 Classement</button><button id="t-adm" hidden>👨‍🚒 Pompiers</button></div>
 <div class="row"><select id="fc"><option value="">Toutes communes</option></select><select id="ff"><option value="">Tous les états</option><option value="todo">Non visité</option><option value="ok">Fait</option><option value="rp">Repasse</option><option value="rf">Refus</option><option value="nh">Non habité</option></select></div>
 <div class="row"><input id="fq" placeholder="Rechercher une rue…" type="search"></div>
 
@@ -90,7 +90,10 @@ small.pmix{display:block;font-weight:400;color:var(--mu);font-size:12px}table.sy
 .acct{border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:8px;background:var(--bg)}.acct .ah{display:flex;gap:8px;align-items:flex-start;margin-bottom:8px}.acct .an{flex:1}.acct .an small{display:block;color:var(--mu);font-size:12px;margin-top:2px}
 .acct .code{font:700 18px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:2px;background:var(--card);border-radius:6px;padding:4px 8px;white-space:nowrap}.acct .row{display:flex;gap:6px;flex-wrap:wrap}.acct .row button{flex:1}
 .tpick{border:1px solid var(--bd);border-radius:10px;padding:8px;max-height:320px;overflow:auto;background:var(--bg)}.tg{font-weight:700;font-size:13px;color:var(--mu);margin:6px 0 4px}.tl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
-.tc{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px;border-radius:6px;background:var(--card);min-height:40px}.tc input{width:20px;min-height:20px;flex:none}.tc span{flex:1}.tc small{color:var(--ac);font-size:11px}</style>
+.tc{display:flex;align-items:center;gap:6px;font-size:14px;padding:4px;border-radius:6px;background:var(--card);min-height:40px}.tc input{width:20px;min-height:20px;flex:none}.tc span{flex:1}.tc small{color:var(--ac);font-size:11px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);font-size:15px}.trow.free span{color:var(--ac);font-weight:600}.trow select{min-height:42px;padding:6px}
+.tch{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.tchip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:2px 4px 2px 12px;font-size:14px}.tchip button{width:32px;min-height:32px;padding:0;border:0;background:none;color:var(--ac);font-weight:700}
+.sw{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px}.sw input{width:26px;min-height:26px;flex:none;accent-color:var(--ac)}.acct.new{border-color:var(--ok);box-shadow:0 0 0 2px var(--ok)}</style>
 <style>.srt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.srt button{width:auto;flex:1 1 40%;padding:9px 6px;font-size:14px;min-height:44px}
 .rk{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 8px;align-items:center;background:var(--card);border-radius:10px;padding:10px;margin-bottom:6px;cursor:pointer;border:2px solid transparent}
 .rk .no{font-size:18px;font-weight:800;text-align:center;color:var(--mu)}.rk .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis}.rk .nm small{display:block;font-weight:500;font-size:12px;color:var(--mu);white-space:normal}
@@ -612,7 +615,7 @@ const roNote=()=>note("🔒 Pas dans ta tournée : lecture seule");
 // bandeau « moi »
 function meBar(){const m=window.__ME,b=$("me");if(!m||!b)return;const ts=(m.tournees||[]).map(tName);
  b.replaceChildren(el("span",{},"👤 ",el("b",{textContent:m.nom||"Sans nom"}),...(m.role==="admin"?[el("span",{cls:"adm",textContent:"Admin"})]:[]),el("small",{textContent:m.role==="admin"?(ts.length?"Tournées : "+ts.join(", ")+" · accès à tout":"Accès à toutes les tournées"):ts.length?"Ta tournée : "+ts.join(", "):"Aucune tournée attribuée pour l'instant"})),
-  ...(ts.length?[el("button",{type:"button",textContent:"🗺️ Ma tournée",on:{click:goMine}})]:[]));b.hidden=false;$("t-adm").hidden=m.role!=="admin";$("tabs").classList.toggle("t4",m.role==="admin");const t4=m.role==="admin";[["map","🗺️ Carte","Carte"],["syn","📊 Synthèse","Synthèse"],["cls","🏆 Classement","Classement"],["adm","👥 Équipe","Équipe"]].forEach(([x,l,c])=>$("t-"+x).textContent=t4?c:l);if(m.role!=="admin"&&tab==="adm")show("map")}
+  ...(ts.length?[el("button",{type:"button",textContent:"🗺️ Ma tournée",on:{click:goMine}})]:[]));b.hidden=false;$("t-adm").hidden=m.role!=="admin";$("tabs").classList.toggle("t4",m.role==="admin");const t4=m.role==="admin";[["map","🗺️ Carte","Carte"],["syn","📊 Synthèse","Synthèse"],["cls","🏆 Classement","Classement"],["adm","👨‍🚒 Pompiers","Pompiers"]].forEach(([x,l,c])=>$("t-"+x).textContent=t4?c:l);if(m.role!=="admin"&&tab==="adm")show("map")}
 function goMine(){const ts=(window.__ME&&__ME.tournees)||[];if(dirty)rebuild();const ps=P.filter(p=>ts.includes(TK(p.id,p.k)));if(!ps.length){note("Aucune maison trouvée pour ta tournée");return}const cv=$("cv"),keep=P;P=ps;fit(cv.clientWidth||400,cv.clientHeight||500,true);P=keep;V.z=Math.min(V.z,2.5);if(tab!=="map")show("map");else drawMap()}
 let MEINIT=false;window.__onME=()=>{meBar();fillYr();if(tab==="adm")renderAdm();else req();if(!MEINIT&&__ME.tournees&&__ME.tournees.length&&__ME.role!=="admin"){MEINIT=true;setTimeout(goMine,1500)}if(__ME.nom){try{if(!localStorage.getItem("cal-eq"))localStorage.setItem("cal-eq",__ME.nom)}catch(e){}}};
 // administration
@@ -621,22 +624,38 @@ function subCodes(){if(CSUB||!ADM()||!window.__FS)return;CSUB=__FS.collection("c
 const genCode=()=>{const A="ABCDEFGHJKMNPQRSTUVWXYZ23456789";let s="";const r=new Uint32Array(6);crypto.getRandomValues(r);r.forEach(v=>s+=A[v%A.length]);return CODES[s]?genCode():s};
 function tPick(sel){const box=el("div",{cls:"tpick"});const grp=(lab,ks)=>ks.length?[el("div",{cls:"tg",textContent:lab}),el("div",{cls:"tl"},ks.map(t=>{const used=Object.entries(CODES).filter(([c,o])=>(o.tournees||[]).includes(t)&&!(sel.code===c)).map(([,o])=>o.nom);return el("label",{cls:"tc"},el("input",{type:"checkbox",value:t,checked:sel.t.includes(t)}),el("span",{textContent:t.startsWith("q:")?t.slice(2):t.slice(2)}),used.length?el("small",{textContent:used.join(", ")}):null)}))]:[];
  const ts=allT();box.append(...grp("Noyon",ts.filter(t=>t.startsWith("q:"))),...grp("Communes",ts.filter(t=>t.startsWith("c:"))));box.get=()=>[...box.querySelectorAll("input:checked")].map(i=>i.value);return box}
+const codesC=()=>__FS.collection("codes");
+const ownerOf=t=>Object.entries(CODES).filter(([,o])=>(o.tournees||[]).includes(t));
+async function setT(code,list){const o=CODES[code];if(!o)return;const n=Object.assign({},o,{tournees:list});CODES[code]=n;await codesC().doc(code).set(n)}
+async function giveT(t,to){const prev=ownerOf(t).filter(([c])=>c!==to);try{for(const [c,o] of prev)await setT(c,(o.tournees||[]).filter(x=>x!==t));
+  if(to&&CODES[to]&&!(CODES[to].tournees||[]).includes(t))await setT(to,[...(CODES[to].tournees||[]),t]);
+  note(to?tName(t)+" → "+CODES[to].nom+(prev.length?" (retirée à "+prev.map(([,o])=>o.nom).join(", ")+")":"")+" ✔":tName(t)+" n'est plus attribuée")}catch(e){note("Erreur : "+(e.code||e.message))}renderAdm()}
+let AV="p";
 function renderAdm(){const L=$("adm");if(!L)return;subCodes();if(!ADM()){L.replaceChildren(el("p",{cls:"mu",textContent:"Réservé aux administrateurs."}));return}
- const nom=el("input",{placeholder:"Nom du pompier ou du binôme",autocomplete:"off"}),role=el("select",{},el("option",{value:"membre",textContent:"Pompier (sa tournée seulement)"}),el("option",{value:"admin",textContent:"Administrateur (tout + comptes)"})),pick=tPick({t:[]});
- const create=el("button",{cls:"p",type:"button",textContent:"＋ Créer le code",on:{click:async()=>{const n=nom.value.trim();if(!n){note("Indique un nom");nom.focus();return}const code=genCode();try{await __FS.collection("codes").doc(code).set({nom:n,role:role.value,tournees:pick.get(),cree:Date.now(),par:(__ME&&__ME.nom)||""});note("Code "+code+" créé pour "+n+" ✔");AEDIT=null}catch(e){note("Création impossible : "+(e.code||e.message))}}}});
- const rows=Object.entries(CODES).sort((a,b)=>(a[1].nom||"").localeCompare(b[1].nom||"","fr")).map(([code,o])=>{const ts=(o.tournees||[]);
-  const cp=el("button",{type:"button",cls:"mini-x",textContent:"Copier",on:{click:async()=>{try{await navigator.clipboard.writeText(code);note("Code copié")}catch(e){note("Code : "+code)}}}});
-  const rm=el("button",{type:"button",cls:"mini-x",textContent:"🗑️ Retirer"});twice(rm,"Touche encore : le code ne marchera plus",async()=>{try{await __FS.collection("codes").doc(code).delete();note("Code "+code+" retiré")}catch(e){note("Erreur : "+(e.code||e.message))}});
-  const card=el("div",{cls:"acct"},el("div",{cls:"ah"},el("span",{cls:"an"},el("b",{textContent:o.nom||"Sans nom"}),o.role==="admin"?el("span",{cls:"adm",textContent:"Admin"}):null,el("small",{textContent:ts.length?ts.map(tName).join(" · "):(o.role==="admin"?"toutes les tournées":"aucune tournée")})),el("span",{cls:"code",textContent:code})),
-   el("div",{cls:"row"},cp,el("button",{type:"button",cls:"mini-x",textContent:AEDIT===code?"Annuler":"✏️ Tournées",on:{click:()=>{AEDIT=AEDIT===code?null:code;renderAdm()}}}),rm));
-  if(AEDIT===code){const pk=tPick({t:ts,code}),rs=el("select",{},el("option",{value:"membre",textContent:"Pompier"}),el("option",{value:"admin",textContent:"Administrateur"}));rs.value=o.role||"membre";
-   card.append(el("label",{cls:"t",textContent:"Rôle"}),rs,el("label",{cls:"t",textContent:"Tournées attribuées"}),pk,el("button",{cls:"p",type:"button",style:"margin-top:8px",textContent:"Enregistrer",on:{click:async()=>{try{await __FS.collection("codes").doc(code).set(Object.assign({},o,{tournees:pk.get(),role:rs.value}));AEDIT=null;note("Tournées de "+o.nom+" mises à jour ✔")}catch(e){note("Erreur : "+(e.code||e.message))}}}}))}
-  return card});
- const used=new Set(Object.values(CODES).flatMap(o=>o.tournees||[])),free=allT().filter(t=>!used.has(t));
- L.replaceChildren(el("div",{cls:"box"},el("b",{textContent:"Nouveau compte"}),el("p",{cls:"mu",textContent:"Crée un code personnel et choisis sa ou ses tournées. Donne le code à la personne : elle le tape une seule fois sur son téléphone."}),
-   el("label",{cls:"t",textContent:"Nom"}),nom,el("label",{cls:"t",textContent:"Rôle"}),role,el("label",{cls:"t",textContent:"Tournées"}),pick,el("div",{style:"margin-top:8px"},create)),
-  el("div",{cls:"box"},el("b",{textContent:"Comptes ("+rows.length+")"}),rows.length?el("div",{},...rows):el("p",{cls:"mu",textContent:"Aucun compte pour l'instant."})),
-  el("div",{cls:"box"},el("b",{textContent:"Tournées sans personne ("+free.length+")"}),el("p",{cls:"mu",textContent:free.length?free.map(tName).join(" · "):"Toutes les tournées sont attribuées ✔"})))}
+ const tabs=el("div",{cls:"srt"},[["p","👨‍🚒 Pompiers"],["t","🗺️ Tournées"]].map(([k,t])=>el("button",{type:"button",cls:AV===k?"p":"",textContent:t,on:{click:()=>{AV=k;renderAdm()}}})));
+ const list=Object.entries(CODES).sort((a,b)=>(a[1].nom||"").localeCompare(b[1].nom||"","fr"));
+ const optsP=sel=>[el("option",{value:"",textContent:"— Personne —"}),...list.map(([c,o])=>el("option",{value:c,textContent:(o.nom||"Sans nom")+(o.role==="admin"?" (admin)":""),selected:c===sel}))];
+ if(AV==="t"){const rows=allT().map(t=>{const ow=ownerOf(t),sel=el("select",{},...optsP(ow.length===1?ow[0][0]:""));if(ow.length>1)sel.prepend(el("option",{value:"__",textContent:ow.map(([,o])=>o.nom).join(" + "),selected:true}));
+    sel.onchange=()=>{if(sel.value!=="__")giveT(t,sel.value)};return el("div",{cls:"trow"+(ow.length?"":" free")},el("span",{textContent:tName(t)}),sel)});
+  L.replaceChildren(tabs,el("div",{cls:"box"},el("b",{textContent:"Qui fait quelle tournée ?"}),el("p",{cls:"mu",textContent:"Choisis un pompier dans la liste : la tournée lui est donnée et retirée à l'ancien. « — Personne — » la libère."}),...rows));return}
+ // vue pompiers
+ const nom=el("input",{placeholder:"Nom du pompier ou du binôme",autocomplete:"off"});
+ const create=el("button",{cls:"p",type:"button",textContent:"＋ Créer",style:"width:auto",on:{click:async()=>{const n=nom.value.trim().replace(/\s+/g," ");if(!n){note("Indique un nom");nom.focus();return}
+  if(Object.values(CODES).some(o=>(o.nom||"").toLowerCase()===n.toLowerCase())){note(n+" a déjà un code");return}
+  const code=genCode();try{await codesC().doc(code).set({nom:n,role:"membre",tournees:[],cree:Date.now(),par:(__ME&&__ME.nom)||""});CODES[code]={nom:n,role:"membre",tournees:[]};AEDIT=code;note("Code "+code+" créé pour "+n+" ✔");renderAdm()}catch(e){note("Création impossible : "+(e.code||e.message))}}}});
+ const cards=list.map(([code,o])=>{const ts=o.tournees||[],me=window.__ME&&__ME.code===code;
+  const adm=el("input",{type:"checkbox",checked:o.role==="admin",disabled:me});adm.onchange=async()=>{try{const n=Object.assign({},o,{role:adm.checked?"admin":"membre"});CODES[code]=n;await codesC().doc(code).set(n);note(o.nom+(adm.checked?" est maintenant administrateur ✔":" n'est plus administrateur"))}catch(e){note("Erreur : "+(e.code||e.message));adm.checked=!adm.checked}renderAdm()};
+  const cp=el("button",{type:"button",cls:"mini-x",textContent:"📋 Copier le code",on:{click:async()=>{try{await navigator.clipboard.writeText(code);note("Code copié")}catch(e){note("Code : "+code)}}}});
+  const rm=el("button",{type:"button",cls:"mini-x",textContent:"🗑️ Retirer"});twice(rm,"Touche encore : son code ne marchera plus",async()=>{try{await codesC().doc(code).delete();delete CODES[code];note("Code de "+o.nom+" retiré");renderAdm()}catch(e){note("Erreur : "+(e.code||e.message))}});
+  const add=el("select",{},el("option",{value:"",textContent:"＋ Donner une tournée…"}),...allT().filter(t=>!ts.includes(t)).map(t=>{const ow=ownerOf(t);return el("option",{value:t,textContent:tName(t)+(ow.length?" (à "+ow.map(([,x])=>x.nom).join(", ")+")":" — libre")})}));
+  add.onchange=()=>{if(add.value)giveT(add.value,code)};
+  const chips=ts.length?el("div",{cls:"tch"},ts.map(t=>el("span",{cls:"tchip"},tName(t),el("button",{type:"button",title:"Retirer",textContent:"✕",on:{click:async()=>{try{await setT(code,ts.filter(x=>x!==t));note(tName(t)+" retirée à "+o.nom)}catch(e){note("Erreur : "+(e.code||e.message))}renderAdm()}}})))):el("p",{cls:"mu",textContent:"Aucune tournée"});
+  return el("div",{cls:"acct"+(AEDIT===code?" new":"")},el("div",{cls:"ah"},el("span",{cls:"an"},el("b",{textContent:o.nom||"Sans nom"}),o.role==="admin"?el("span",{cls:"adm",textContent:"Admin"}):""),el("span",{cls:"code",textContent:code})),
+   chips,add,el("label",{cls:"sw"},adm,el("span",{textContent:me?"Administrateur (c'est toi)":"Administrateur : peut tout modifier et gérer les pompiers"})),el("div",{cls:"row",style:"margin-top:8px"},cp,rm))});
+ const free=allT().filter(t=>!ownerOf(t).length);
+ L.replaceChildren(tabs,el("div",{cls:"box"},el("b",{textContent:"Ajouter un pompier"}),el("div",{cls:"row",style:"align-items:center;margin-top:6px"},nom,create),el("p",{cls:"mu",textContent:"Un code de 6 caractères est créé : donne-le à la personne avec l'adresse de l'appli."})),
+  el("div",{cls:"box"},el("b",{textContent:"Pompiers ("+cards.length+")"}),cards.length?el("div",{},...cards):el("p",{cls:"mu",textContent:"Aucun pompier pour l'instant."})),
+  free.length?el("div",{cls:"box"},el("b",{textContent:"Tournées libres ("+free.length+")"}),el("p",{cls:"mu",textContent:free.map(tName).join(" · ")})):"")}
 if(window.__ME)window.__onME();
 window.__near=(lo,la)=>{if(dirty)rebuild();let b=null,bd=1e9;for(const p of P){const d=Math.hypot(p.x-lo*KX,p.y+la*KY);if(d<bd){bd=d;b=p}}if(b)fiche(b.id,b.k);return b&&[b.id,b.k]};
 window.__codeFor=async n=>{if(!ADM()||!window.__FS){note("Réservé aux administrateurs");return}
