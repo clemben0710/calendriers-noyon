@@ -2662,7 +2662,7 @@ const go=h.x!=null?el("a",{cls:"lk",href:"https://www.google.com/maps/dir/?api=1
 sh.replaceChildren(...[
  iu?el("button",{type:"button",cls:"back",textContent:"← Retour à l'immeuble "+pk,on:{click:()=>fiche(id,pk)}}):null,el("div",{cls:"sh"},el("div",{},el("b",{textContent:dk(k)+" "+s.r}),el("div",{cls:"mu",textContent:s.c+(h.t?" · modifié le "+new Date(h.t).toLocaleDateString("fr-FR"):"")})),el("button",{textContent:"✕",ariaLabel:"Fermer",on:{click:closeSheet}})),qs?el("label",{cls:"t",textContent:"Tournée de Noyon (s'applique à toute la rue)"}):null,qs,stk,
  el("div",{cls:"cks"},l1,l2,l3,l4),iu?null:lotBox(id,k,h),
- el("div",{cls:"g2"},el("div",{},el("label",{cls:"t",textContent:"Montant donné (€)"}),am),el("div",{},el("label",{cls:"t",textContent:"Calendriers livrés"}),nb)),qb,
+ el("div",{cls:"g2"},el("div",{},el("label",{cls:"t",textContent:"Montant donné (€)"}),am),el("div",{},el("label",{cls:"t",textContent:"Calendriers livrés"}),nb)),qb,window.__sumupBtn?window.__sumupBtn({id,k,am,py,nb,w,nm,tel,s}):null,
  el("div",{cls:"g2"},el("div",{},el("label",{cls:"t",textContent:"Date de livraison"}),dt),el("div",{},el("label",{cls:"t",textContent:"Type de paiement"}),py)),
  el("div",{cls:"g2"},el("div",{},el("label",{cls:"t",textContent:"Nom du client"}),nm),el("div",{},el("label",{cls:"t",textContent:"Téléphone"}),tel)),
   el("label",{cls:"nrl"},nr,el("span",{textContent:"🚫 Pas de reçu (le client n'en veut pas)"})),
@@ -3102,5 +3102,44 @@ addEventListener("resize",()=>{if(ROT){$("cv").style.width="";navLayout()}});
 ["mf","mn"].forEach(i=>$(i)&&$(i).addEventListener("click",()=>{if(GF){GF=false;HM=false;navUI()}}));
 window.__navS=()=>({GF,HM,MB,V,GEO,KX,KY,D,locXY});
 function upA(a){const R=(window.__MB||0)*Math.PI/180;let v=a-R;v=Math.atan2(Math.sin(v),Math.cos(v));if(v>Math.PI/2)v-=Math.PI;if(v<-Math.PI/2)v+=Math.PI;return v+R}
+
+/* ===== SumUp : encaisser par carte via l'appli SumUp (Payment Switch) ===== */
+const SU_B64=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const SU_UNB=s=>{try{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return JSON.parse(decodeURIComponent(escape(atob(s))))}catch(e){return null}};
+let SUC=null;try{SUC=JSON.parse(localStorage.getItem("cal-sumup")||"null")}catch(e){}
+async function suCfg(){try{if(rcol){const d=await rcol.doc("sumup").get();if(d&&d.exists){SUC=d.data();localStorage.setItem("cal-sumup",JSON.stringify(SUC))}}}catch(e){}return SUC&&SUC.key?SUC:null}
+function suSetup(){const adm=window.ADM&&window.ADM();if(!adm){note("SumUp n'est pas encore configuré : demande à un administrateur.");return}
+ const key=(prompt("Clé d'affiliation SumUp (me.sumup.com › Paramètres › Pour les développeurs) :",SUC&&SUC.key||"")||"").trim();if(!key)return;
+ const app=(prompt("Identifiant d'application saisi en créant la clé :",SUC&&SUC.app||"clemben0710.github.io")||"").trim();
+ SUC={key,app};localStorage.setItem("cal-sumup",JSON.stringify(SUC));if(rcol)rcol.doc("sumup").set(SUC).then(()=>note("SumUp configuré ✔ pour tous les comptes")).catch(()=>note("SumUp enregistré sur ce téléphone seulement"))}
+const suTel=t=>{t=(t||"").replace(/[^\d+]/g,"");if(/^0[67]\d{8}$/.test(t))return "+33"+t.slice(1);return /^\+\d{9,14}$/.test(t)?t:""};
+window.__sumupBtn=o=>{const b=el("button",{type:"button",cls:"sumup",textContent:"💳 Encaisser par carte avec SumUp"});
+ b.onclick=async()=>{const a=+String(o.am.value).replace(",",".")||0;if(!(a>0)){note("Indique d'abord le montant");o.am.focus();return}
+  const c=await suCfg();if(!c){suSetup();return}
+  const base=location.origin+location.pathname,fx="CAL"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase(),
+   P=SU_B64({i:o.id,k:o.k,a,n:+o.nb.value||1,w:o.w.value.trim(),m:o.nm.value.trim(),t:o.tel.value.trim(),x:fx}),
+   q={"affiliate-key":c.key,"app-id":c.app||"",amount:a.toFixed(2),total:a.toFixed(2),currency:"EUR",title:("Calendrier "+String(o.k).split("#")[0]+" "+o.s.r+", "+o.s.c).slice(0,80),"foreign-tx-id":fx,"skip-screen-success":"true",
+    callbacksuccess:base+"?sp="+P+"&ok=1",callbacksuccessurl:base+"?sp="+P+"&ok=1",callbackfail:base+"?sp="+P+"&ok=0",callback:base+"?sp="+P+"&ok=1"},tel=suTel(o.tel.value);
+  if(tel)q["receipt-mobilephone"]=tel;
+  const url="sumupmerchant://pay/1.0?"+Object.entries(q).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");
+  try{localStorage.setItem("cal-sumup-last",fx)}catch(e){}
+  const t0=Date.now();(window.__suGo||(u=>{location.href=u}))(url);
+  setTimeout(()=>{if(document.visibilityState==="visible"&&Date.now()-t0<2500)note("L'appli SumUp ne s'est pas ouverte : vérifie qu'elle est installée sur ce téléphone.")},1800)};
+ const adm=window.ADM&&window.ADM();return el("div",{cls:"sumupw"},b,el("div",{cls:"mu",textContent:"Ouvre SumUp avec le montant. Quand le paiement passe, la maison est enregistrée « Fait, Carte bancaire » toute seule."}),adm?el("button",{type:"button",cls:"sucfg",textContent:"⚙️ Réglages SumUp",on:{click:async()=>{await suCfg();suSetup()}}}):null)};
+/* retour de SumUp */
+(()=>{const h=location.href,m=h.match(/[?&]sp=([A-Za-z0-9_-]+)/);if(!m)return;
+ const st=(h.match(/smp-status=([a-zA-Z]+)/)||[])[1],ok=st?st.toLowerCase()==="success":/[?&]ok=1/.test(h),tx=decodeURIComponent((h.match(/smp-tx-code=([^&#?]+)/)||[])[1]||""),rs=/smp-receipt-sent=true/i.test(h),msg=decodeURIComponent(((h.match(/smp-message=([^&#?]+)/)||[])[1]||"").replace(/\+/g," "));
+ const p=SU_UNB(m[1]);try{history.replaceState(null,"",location.pathname)}catch(e){}if(!p)return;
+ let done=false;try{done=(JSON.parse(localStorage.getItem("cal-sumup-done")||"[]")).includes(p.x)}catch(e){}if(done)return;
+ const go=()=>{if(!window.__ME||!vcol||!S[p.i]||!S[p.i].h[String(p.k).split("#")[0]]){setTimeout(go,800);return}
+  try{const l=JSON.parse(localStorage.getItem("cal-sumup-done")||"[]");l.push(p.x);localStorage.setItem("cal-sumup-done",JSON.stringify(l.slice(-50)))}catch(e){}
+  const adr=String(p.k).split("#")[0]+" "+S[p.i].r;
+  if(ok){const o=H(p.i,p.k),d=Object.assign({},o,{f:true,rp:false,rf:false,nh:false,a:p.a,nb:p.n||1,p:"Carte bancaire",d:o.d||td(),su:tx||p.x});
+   if(p.w)d.w=p.w;if(rs&&p.t){const r="Reçu SumUp envoyé par SMS au "+p.t;if(!(d.c||"").includes(r))d.c=(d.c?d.c+"\n":"")+r}if(p.m&&!o.nm)d.nm=p.m;if(p.t&&!o.tel)d.tel=p.t;["sid","k","y","t"].forEach(x=>delete d[x]);
+   saveV(p.i,p.k,d);if(tab!=="map")$("t-map").click();fiche(p.i,p.k);setTimeout(()=>note("💳 Paiement SumUp de "+eur(p.a)+" enregistré · "+adr+(tx?" · transaction "+tx:"")+(rs?" · reçu envoyé au client":"")),400)}
+  else{if(tab!=="map")$("t-map").click();fiche(p.i,p.k);setTimeout(()=>note("❌ Paiement SumUp non abouti"+(msg?" ("+msg+")":"")+" : rien n'a été enregistré pour "+adr),400)}};
+ go()})();
+(()=>{const st=document.createElement("style");st.textContent=".sumupw{margin:10px 0 4px}.sumupw button.sumup{width:100%;background:#1f2937;color:#fff;border:1px solid #3b82f6;font-weight:700}.sumupw .mu{font-size:12px;margin-top:4px}.sumupw .sucfg{margin-top:6px;font-size:13px;min-height:34px;padding:4px 10px;background:none;border:1px dashed var(--bd)}";document.head.appendChild(st)})();
+window.__suSetup=suSetup;
 }
 </script></body></html>
